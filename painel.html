@@ -1,0 +1,1989 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZYR<span>ON</span> — Painel TikTok</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --bg: #080808;
+    --surface: #111111;
+    --surface2: #1a1a1a;
+    --border: #2a2a2a;
+    --accent: #e8ff00;
+    --red: #ff3c2f;
+    --white: #f5f3ee;
+    --muted: #666666;
+    --font-display: 'Bebas Neue', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: var(--font-body);
+    font-size: 14px;
+    min-height: 100vh;
+  }
+
+  /* ── LOGIN ─────────────────────────────────────────── */
+  #login-screen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background: var(--bg);
+  }
+
+  .login-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 48px 40px;
+    width: 360px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .login-logo {
+    font-family: var(--font-display);
+    font-size: 42px;
+    letter-spacing: 2px;
+    text-align: center;
+    line-height: 1;
+  }
+
+  .login-logo span { color: var(--accent); }
+
+  .login-sub {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: -16px;
+  }
+
+  .login-box label {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .login-box input[type="password"],
+  .login-box input[type="email"],
+  .login-box input[type="text"] {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--white);
+    padding: 12px 14px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    outline: none;
+    transition: border-color .2s;
+  }
+
+  .login-box input[type="password"]:focus,
+  .login-box input[type="email"]:focus,
+  .login-box input[type="text"]:focus { border-color: var(--accent); }
+
+  .login-forgot {
+    text-align: right;
+    font-size: 11px;
+    color: var(--muted);
+    cursor: pointer;
+    text-decoration: underline;
+    margin-top: -16px;
+  }
+
+  .login-forgot:hover { color: var(--accent); }
+
+  .login-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .login-divider::before,
+  .login-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .login-setup-note {
+    background: rgba(232,255,0,.05);
+    border: 1px solid rgba(232,255,0,.2);
+    padding: 12px 14px;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.6;
+    display: none;
+  }
+
+  .login-setup-note.show { display: block; }
+  .login-setup-note strong { color: var(--accent); }
+
+  .btn-login {
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    padding: 13px;
+    font-family: var(--font-display);
+    font-size: 20px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: opacity .2s;
+    width: 100%;
+  }
+
+  .btn-login:hover { opacity: .85; }
+
+  .login-error {
+    color: var(--red);
+    font-size: 12px;
+    text-align: center;
+    display: none;
+  }
+
+  /* ── APP SHELL ─────────────────────────────────────── */
+  #app {
+    display: none;
+    flex-direction: row;
+    min-height: 100vh;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 220px;
+    min-width: 220px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    z-index: 100;
+  }
+
+  .sidebar-logo {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-family: var(--font-display);
+    font-size: 28px;
+    letter-spacing: 2px;
+    line-height: 1;
+  }
+
+  .logo span { color: var(--accent); }
+
+  .logo-sub {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  /* NAV */
+  .sidebar-nav {
+    flex: 1;
+    padding: 16px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .nav-section-label {
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 12px 24px 6px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 24px;
+    font-size: 13px;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color .15s, background .15s;
+    user-select: none;
+    border-left: 2px solid transparent;
+  }
+
+  .nav-item:hover { color: var(--white); background: var(--surface2); }
+
+  .nav-item.active {
+    color: var(--accent);
+    background: rgba(232,255,0,.05);
+    border-left-color: var(--accent);
+  }
+
+  .nav-icon {
+    font-size: 15px;
+    width: 18px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  /* SIDEBAR FOOTER */
+  .sidebar-footer {
+    border-top: 1px solid var(--border);
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .token-badge {
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .token-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--muted);
+    flex-shrink: 0;
+  }
+
+  .token-dot.active { background: var(--accent); }
+
+  .sidebar-user {
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .btn-logout {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 7px 12px;
+    font-family: var(--font-body);
+    font-size: 12px;
+    cursor: pointer;
+    transition: border-color .2s, color .2s;
+    text-align: center;
+    width: 100%;
+  }
+
+  .btn-logout:hover { border-color: var(--red); color: var(--red); }
+
+  /* APP BODY */
+  .app-body {
+    flex: 1;
+    overflow-y: auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* MAIN */
+  main {
+    flex: 1;
+    padding: 32px 36px;
+    width: 100%;
+  }
+
+  /* PANELS */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 28px;
+    letter-spacing: 2px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-title .accent { color: var(--accent); }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; width: 100%; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; width: 100%; }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 24px;
+  }
+
+  .card-title {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* FORM */
+  .form-group { margin-bottom: 16px; }
+
+  .form-group label {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--white);
+    padding: 10px 12px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    outline: none;
+    transition: border-color .2s;
+    appearance: none;
+  }
+
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus { border-color: var(--accent); }
+
+  .form-group textarea { resize: vertical; min-height: 80px; }
+
+  .form-group select option { background: var(--surface2); }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    font-family: var(--font-display);
+    font-size: 16px;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    border: none;
+    transition: opacity .2s;
+  }
+
+  .btn:hover { opacity: .85; }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+
+  .btn-primary { background: var(--accent); color: var(--bg); }
+  .btn-secondary { background: var(--surface2); color: var(--white); border: 1px solid var(--border); }
+  .btn-danger { background: var(--red); color: var(--white); }
+  .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); font-family: var(--font-body); font-size: 12px; letter-spacing: .5px; padding: 6px 12px; }
+  .btn-ghost:hover { color: var(--white); border-color: var(--white); }
+
+  .btn-full { width: 100%; justify-content: center; }
+
+  /* SPINNER */
+  .spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(8,8,8,.3);
+    border-top-color: var(--bg);
+    border-radius: 50%;
+    animation: spin .6s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ALERT */
+  .alert {
+    padding: 12px 16px;
+    font-size: 13px;
+    margin-top: 12px;
+    display: none;
+    align-items: flex-start;
+    gap: 10px;
+    border-left: 3px solid;
+  }
+
+  .alert.show { display: flex; }
+  .alert-success { background: rgba(232,255,0,.07); border-color: var(--accent); color: var(--accent); }
+  .alert-error { background: rgba(255,60,47,.07); border-color: var(--red); color: var(--red); }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead th {
+    text-align: left;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background .15s;
+  }
+
+  tbody tr:hover { background: var(--surface2); }
+
+  tbody td {
+    padding: 12px 12px;
+    font-size: 13px;
+    color: var(--white);
+  }
+
+  .td-muted { color: var(--muted); font-size: 12px; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border: 1px solid;
+  }
+
+  .badge-green { color: var(--accent); border-color: var(--accent); background: rgba(232,255,0,.06); }
+  .badge-red { color: var(--red); border-color: var(--red); background: rgba(255,60,47,.06); }
+  .badge-gray { color: var(--muted); border-color: var(--border); }
+
+  /* EMPTY STATE */
+  .empty {
+    text-align: center;
+    padding: 48px 0;
+    color: var(--muted);
+  }
+
+  .empty-icon { font-size: 32px; margin-bottom: 12px; }
+  .empty p { font-size: 13px; }
+
+  /* TOOLBAR */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .toolbar-left { display: flex; gap: 8px; align-items: center; }
+
+  .search-input {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--white);
+    padding: 8px 12px;
+    font-family: var(--font-body);
+    font-size: 13px;
+    outline: none;
+    width: 220px;
+    transition: border-color .2s;
+  }
+
+  .search-input:focus { border-color: var(--accent); }
+  .search-input::placeholder { color: var(--muted); }
+
+  /* SETTINGS */
+  .settings-grid { display: flex; flex-direction: column; gap: 16px; }
+
+  /* LOG PANEL */
+  .log-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    max-height: 400px;
+    overflow-y: auto;
+  }
+
+  .log-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+
+  .log-item:last-child { border-bottom: none; }
+
+  .log-time { color: var(--muted); min-width: 80px; font-size: 11px; }
+  .log-type { min-width: 60px; }
+  .log-msg { color: var(--white); flex: 1; }
+  .log-ok { color: var(--accent); }
+  .log-err { color: var(--red); }
+
+  /* BULK */
+  .csv-preview {
+    margin-top: 16px;
+    max-height: 200px;
+    overflow-y: auto;
+  }
+
+  /* STAT CARDS */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+    width: 100%;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 24px 24px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+    opacity: .18;
+  }
+
+  .stat-label {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .stat-value {
+    font-family: var(--font-display);
+    font-size: 48px;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .stat-sub {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* CONFIG TOKEN */
+  .token-field-wrap {
+    position: relative;
+    display: flex;
+    gap: 0;
+  }
+
+  .token-field-wrap input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--white);
+    padding: 10px 12px;
+    font-family: monospace;
+    font-size: 12px;
+    outline: none;
+    border-right: none;
+    transition: border-color .2s;
+  }
+
+  .token-field-wrap input:focus { border-color: var(--accent); }
+
+  .token-field-wrap button {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 0 14px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: color .2s;
+  }
+
+  .token-field-wrap button:hover { color: var(--white); }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .sidebar { width: 56px; min-width: 56px; }
+    .sidebar-logo { padding: 20px 0; text-align: center; }
+    .logo-sub, .nav-section-label, .sidebar-user,
+    .nav-item span, .token-badge span { display: none; }
+    .nav-item { padding: 12px 0; justify-content: center; gap: 0; border-left: none; border-bottom: 2px solid transparent; }
+    .nav-item.active { border-bottom-color: var(--accent); }
+    .sidebar-footer { align-items: center; padding: 12px 0; }
+    .btn-logout { padding: 7px; font-size: 10px; }
+  }
+
+  @media (max-width: 1100px) {
+    .stats-row { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (max-width: 600px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .stats-row { grid-template-columns: 1fr 1fr; }
+    main { padding: 20px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════ LOGIN ══════════════ -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">ZYR<span>ON</span></div>
+    <div class="login-sub">Painel Interno — TikTok BC/CA</div>
+
+    <!-- SETUP WARNING (when Supabase not configured) -->
+    <div class="login-setup-note" id="setup-note">
+      <strong>⚠ Supabase não configurado.</strong><br>
+      Abra o arquivo, localize <code>SUPABASE_URL</code> e <code>SUPABASE_ANON_KEY</code>
+      no topo do script e preencha com os dados do seu projeto.
+    </div>
+
+    <!-- SIGN IN FORM -->
+    <div id="form-signin">
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div>
+          <label>E-mail</label>
+          <input type="email" id="login-email" placeholder="seu@email.com" autocomplete="email">
+        </div>
+        <div>
+          <label>Senha</label>
+          <input type="password" id="login-pwd" placeholder="••••••••" autocomplete="current-password">
+        </div>
+        <div class="login-forgot" onclick="showForgot()">Esqueci a senha</div>
+        <button class="btn-login" id="btn-login" onclick="doLogin()">
+          <span id="login-btn-text">ENTRAR</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- FORGOT PASSWORD FORM -->
+    <div id="form-forgot" style="display:none">
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <p style="font-size:12px;color:var(--muted)">Informe seu e-mail e enviaremos um link para redefinir a senha.</p>
+        <div>
+          <label>E-mail</label>
+          <input type="email" id="forgot-email" placeholder="seu@email.com">
+        </div>
+        <button class="btn-login" onclick="doForgot()">ENVIAR LINK</button>
+        <div class="login-forgot" onclick="showSignin()">← Voltar ao login</div>
+      </div>
+    </div>
+
+    <div class="login-error" id="login-error"></div>
+    <div class="alert alert-success" id="login-success"></div>
+  </div>
+</div>
+
+<!-- ══════════════ APP ══════════════ -->
+<div id="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo">ZYR<span>ON</span></div>
+      <div class="logo-sub">TikTok BC/CA</div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Geral</div>
+      <div class="nav-item active" onclick="switchTab('dashboard')" data-tab="dashboard">
+        <span class="nav-icon">◈</span><span>Dashboard</span>
+      </div>
+
+      <div class="nav-section-label">Criar</div>
+      <div class="nav-item" onclick="switchTab('bc')" data-tab="bc">
+        <span class="nav-icon">⊕</span><span>Business Center</span>
+      </div>
+      <div class="nav-item" onclick="switchTab('ca')" data-tab="ca">
+        <span class="nav-icon">⊞</span><span>Conta de Anúncios</span>
+      </div>
+      <div class="nav-item" onclick="switchTab('bulk')" data-tab="bulk">
+        <span class="nav-icon">⊟</span><span>Criação em Massa</span>
+      </div>
+
+      <div class="nav-section-label">Listas</div>
+      <div class="nav-item" onclick="switchTab('list-bc')" data-tab="list-bc">
+        <span class="nav-icon">▤</span><span>Business Centers</span>
+      </div>
+      <div class="nav-item" onclick="switchTab('list-ca')" data-tab="list-ca">
+        <span class="nav-icon">▦</span><span>Contas de Anúncios</span>
+      </div>
+
+      <div class="nav-section-label">Sistema</div>
+      <div class="nav-item" onclick="switchTab('logs')" data-tab="logs">
+        <span class="nav-icon">≡</span><span>Logs</span>
+      </div>
+      <div class="nav-item" onclick="switchTab('config')" data-tab="config">
+        <span class="nav-icon">⚙</span><span>Configurações</span>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="token-badge">
+        <div class="token-dot" id="token-dot"></div>
+        <span id="token-status-label">Sem token</span>
+      </div>
+      <div class="sidebar-user" id="sidebar-user-email">—</div>
+      <button class="btn-logout" onclick="doLogout()">Sair</button>
+    </div>
+  </aside>
+
+  <!-- CONTENT -->
+  <div class="app-body">
+  <main>
+
+    <!-- ── DASHBOARD ─────────────────────────── -->
+    <div class="panel active" id="panel-dashboard">
+      <div class="section-title">Dashboard <span class="accent">·</span></div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-label">Business Centers</div>
+          <div class="stat-value" id="stat-bc">0</div>
+          <div class="stat-sub">criados nesta sessão</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Contas de Anúncios</div>
+          <div class="stat-value" id="stat-ca">0</div>
+          <div class="stat-sub">criadas nesta sessão</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Operações OK</div>
+          <div class="stat-value" id="stat-ok">0</div>
+          <div class="stat-sub">total no histórico</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Erros</div>
+          <div class="stat-value" id="stat-err" style="color:var(--red)">0</div>
+          <div class="stat-sub">total no histórico</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 340px;gap:24px;width:100%">
+        <div class="card" style="height:fit-content">
+          <div class="card-title">Últimas operações</div>
+          <div id="dash-log-list" class="log-list" style="max-height:340px">
+            <div class="empty"><p>Nenhuma operação registrada.</p></div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="card">
+            <div class="card-title">Acesso rápido</div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <button class="btn btn-primary btn-full" style="font-size:14px" onclick="switchTab('bc')">⊕ Criar Business Center</button>
+              <button class="btn btn-secondary btn-full" style="font-size:14px" onclick="switchTab('ca')">⊞ Criar Conta de Anúncios</button>
+              <button class="btn btn-secondary btn-full" style="font-size:14px" onclick="switchTab('bulk')">⊟ Criação em Massa</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Status da API</div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:12px;color:var(--muted)">Access Token</span>
+                <div style="display:flex;align-items:center;gap:6px">
+                  <div class="token-dot" id="token-dot-dash"></div>
+                  <span style="font-size:11px" id="token-status-dash">—</span>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:12px;color:var(--muted)">Endpoint</span>
+                <span style="font-size:11px;color:var(--muted)">v1.3</span>
+              </div>
+              <button class="btn-ghost" style="width:100%;text-align:center;margin-top:4px" onclick="switchTab('config')">Configurar token →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CRIAR BC ───────────────────────────── -->
+    <div class="panel" id="panel-bc">
+      <div class="section-title">Criar <span class="accent">Business Center</span></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Dados do Business Center</div>
+          <div class="form-group">
+            <label>Nome do BC *</label>
+            <input type="text" id="bc-name" placeholder="Ex: Zyron - Ecommerce BR">
+          </div>
+          <div class="form-group">
+            <label>Timezone</label>
+            <select id="bc-timezone">
+              <option value="America/Sao_Paulo">America/Sao_Paulo (padrão)</option>
+              <option value="America/New_York">America/New_York</option>
+              <option value="Europe/London">Europe/London</option>
+              <option value="Asia/Tokyo">Asia/Tokyo</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Indústria</label>
+            <select id="bc-industry">
+              <option value="ECOMMERCE">E-Commerce</option>
+              <option value="EDUCATION">Educação</option>
+              <option value="FINANCE">Finanças</option>
+              <option value="FOOD_BEVERAGE">Alimentação</option>
+              <option value="GAMING">Games</option>
+              <option value="HEALTH">Saúde</option>
+              <option value="RETAIL">Varejo</option>
+              <option value="TECHNOLOGY">Tecnologia</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>País</label>
+            <select id="bc-country">
+              <option value="BR">Brasil</option>
+              <option value="US">Estados Unidos</option>
+              <option value="PT">Portugal</option>
+              <option value="AR">Argentina</option>
+            </select>
+          </div>
+          <button class="btn btn-primary btn-full" id="btn-create-bc" onclick="createBC()">
+            <span id="bc-btn-text">CRIAR BUSINESS CENTER</span>
+          </button>
+          <div class="alert" id="bc-alert"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Informações</div>
+          <p style="color:var(--muted);font-size:13px;line-height:1.7">
+            Um <strong style="color:var(--white)">Business Center (BC)</strong> é a conta mestra que agrupa
+            todas as Contas de Anúncios (CAs) da sua organização no TikTok Ads Manager.
+            <br><br>
+            Após criar o BC, copie o <strong style="color:var(--accent)">BC ID</strong> retornado
+            e use-o na aba <strong style="color:var(--white)">Criar CA</strong> para criar
+            contas de anúncios vinculadas a esse BC.
+            <br><br>
+            Os BCs criados ficam salvos no histórico local desta ferramenta.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CRIAR CA ───────────────────────────── -->
+    <div class="panel" id="panel-ca">
+      <div class="section-title">Criar <span class="accent">Conta de Anúncios</span></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Dados da Conta de Anúncios</div>
+          <div class="form-group">
+            <label>BC ID *</label>
+            <select id="ca-bc-select">
+              <option value="">— Selecionar BC do histórico —</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>ou digitar BC ID manualmente</label>
+            <input type="text" id="ca-bc-id" placeholder="Ex: 7300000000000000000">
+          </div>
+          <div class="form-group">
+            <label>Nome da Conta de Anúncios *</label>
+            <input type="text" id="ca-name" placeholder="Ex: Zyron - CA Principal">
+          </div>
+          <div class="form-group">
+            <label>Timezone</label>
+            <select id="ca-timezone">
+              <option value="America/Sao_Paulo">America/Sao_Paulo (padrão)</option>
+              <option value="America/New_York">America/New_York</option>
+              <option value="Europe/London">Europe/London</option>
+              <option value="Asia/Tokyo">Asia/Tokyo</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Moeda</label>
+            <select id="ca-currency">
+              <option value="BRL">BRL — Real Brasileiro</option>
+              <option value="USD">USD — Dólar</option>
+              <option value="EUR">EUR — Euro</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Indústria</label>
+            <select id="ca-industry">
+              <option value="ECOMMERCE">E-Commerce</option>
+              <option value="EDUCATION">Educação</option>
+              <option value="FINANCE">Finanças</option>
+              <option value="FOOD_BEVERAGE">Alimentação</option>
+              <option value="GAMING">Games</option>
+              <option value="HEALTH">Saúde</option>
+              <option value="RETAIL">Varejo</option>
+              <option value="TECHNOLOGY">Tecnologia</option>
+            </select>
+          </div>
+          <button class="btn btn-primary btn-full" id="btn-create-ca" onclick="createCA()">
+            <span id="ca-btn-text">CRIAR CONTA DE ANÚNCIOS</span>
+          </button>
+          <div class="alert" id="ca-alert"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Informações</div>
+          <p style="color:var(--muted);font-size:13px;line-height:1.7">
+            Uma <strong style="color:var(--white)">Conta de Anúncios (CA)</strong> é onde você
+            cria e gerencia campanhas, conjuntos de anúncios e criativos dentro de um BC.
+            <br><br>
+            Você pode criar múltiplas CAs dentro do mesmo BC, com configurações diferentes
+            de moeda, timezone e indústria.
+            <br><br>
+            Para criar em quantidade, use a aba <strong style="color:var(--accent)">Bulk</strong>.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── LISTAR BCs ─────────────────────────── -->
+    <div class="panel" id="panel-list-bc">
+      <div class="section-title">Business Centers <span class="accent">·</span></div>
+
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <input class="search-input" type="text" placeholder="Buscar BC..." oninput="filterBCs(this.value)">
+          <button class="btn-ghost" onclick="loadBCs()">↻ Atualizar API</button>
+        </div>
+        <div>
+          <button class="btn-ghost" onclick="exportBCs()">↓ Exportar CSV</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>BC ID</th>
+                <th>País</th>
+                <th>Status</th>
+                <th>Criado em</th>
+                <th>Origem</th>
+              </tr>
+            </thead>
+            <tbody id="bc-table-body">
+              <tr><td colspan="6"><div class="empty"><p>Nenhum BC encontrado.</p></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── LISTAR CAs ─────────────────────────── -->
+    <div class="panel" id="panel-list-ca">
+      <div class="section-title">Contas de Anúncios <span class="accent">·</span></div>
+
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <input class="search-input" type="text" placeholder="Buscar CA..." oninput="filterCAs(this.value)">
+          <select class="search-input" style="width:200px" id="ca-filter-bc" onchange="filterCAs('')">
+            <option value="">Todos os BCs</option>
+          </select>
+          <button class="btn-ghost" onclick="loadCAsAll()">↻ Atualizar API</button>
+        </div>
+        <button class="btn-ghost" onclick="exportCAs()">↓ Exportar CSV</button>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>CA ID</th>
+                <th>BC ID</th>
+                <th>Moeda</th>
+                <th>Status</th>
+                <th>Criado em</th>
+              </tr>
+            </thead>
+            <tbody id="ca-table-body">
+              <tr><td colspan="6"><div class="empty"><p>Nenhuma CA encontrada.</p></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── BULK ───────────────────────────────── -->
+    <div class="panel" id="panel-bulk">
+      <div class="section-title">Criação em <span class="accent">Massa</span></div>
+
+      <div class="grid-2">
+        <!-- BULK BC -->
+        <div class="card">
+          <div class="card-title">Bulk — Business Centers (CSV)</div>
+          <p style="color:var(--muted);font-size:12px;margin-bottom:16px">
+            Formato CSV esperado (sem cabeçalho):<br>
+            <code style="color:var(--accent)">nome,timezone,industria,pais</code>
+          </p>
+          <div class="form-group">
+            <label>Upload CSV</label>
+            <input type="file" id="bulk-bc-file" accept=".csv" onchange="parseBulkBC(event)"
+              style="background:var(--surface2);border:1px solid var(--border);color:var(--white);padding:8px;width:100%">
+          </div>
+          <p style="font-size:11px;color:var(--muted);margin-bottom:8px">ou cole o CSV abaixo:</p>
+          <div class="form-group">
+            <textarea id="bulk-bc-text" placeholder="Zyron BC 1,America/Sao_Paulo,ECOMMERCE,BR&#10;Zyron BC 2,America/Sao_Paulo,RETAIL,BR" rows="5" oninput="parseBulkBCText()"></textarea>
+          </div>
+          <div id="bulk-bc-preview" class="csv-preview"></div>
+          <button class="btn btn-primary btn-full" style="margin-top:16px" id="btn-bulk-bc" onclick="runBulkBC()">
+            <span id="bulk-bc-btn-text">CRIAR TODOS OS BCs</span>
+          </button>
+          <div class="alert" id="bulk-bc-alert"></div>
+        </div>
+
+        <!-- BULK CA -->
+        <div class="card">
+          <div class="card-title">Bulk — Contas de Anúncios (CSV)</div>
+          <p style="color:var(--muted);font-size:12px;margin-bottom:16px">
+            Formato CSV esperado (sem cabeçalho):<br>
+            <code style="color:var(--accent)">bc_id,nome,timezone,moeda,industria</code>
+          </p>
+          <div class="form-group">
+            <label>Upload CSV</label>
+            <input type="file" id="bulk-ca-file" accept=".csv" onchange="parseBulkCA(event)"
+              style="background:var(--surface2);border:1px solid var(--border);color:var(--white);padding:8px;width:100%">
+          </div>
+          <p style="font-size:11px;color:var(--muted);margin-bottom:8px">ou cole o CSV abaixo:</p>
+          <div class="form-group">
+            <textarea id="bulk-ca-text" placeholder="7300000000000000000,CA Principal,America/Sao_Paulo,BRL,ECOMMERCE&#10;7300000000000000001,CA Secundária,America/Sao_Paulo,BRL,RETAIL" rows="5" oninput="parseBulkCAText()"></textarea>
+          </div>
+          <div id="bulk-ca-preview" class="csv-preview"></div>
+          <button class="btn btn-primary btn-full" style="margin-top:16px" id="btn-bulk-ca" onclick="runBulkCA()">
+            <span id="bulk-ca-btn-text">CRIAR TODAS AS CAs</span>
+          </button>
+          <div class="alert" id="bulk-ca-alert"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── LOGS ───────────────────────────────── -->
+    <div class="panel" id="panel-logs">
+      <div class="section-title">Log de <span class="accent">Operações</span></div>
+      <div class="toolbar">
+        <span style="color:var(--muted);font-size:12px" id="log-count">0 registros</span>
+        <div style="display:flex;gap:8px">
+          <button class="btn-ghost" onclick="exportLogs()">↓ Exportar CSV</button>
+          <button class="btn-ghost" style="color:var(--red);border-color:var(--red)" onclick="clearLogs()">✕ Limpar logs</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="log-list" id="full-log-list">
+          <div class="empty"><p>Nenhuma operação registrada.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CONFIG ─────────────────────────────── -->
+    <div class="panel" id="panel-config">
+      <div class="section-title">Configurações <span class="accent">·</span></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Credenciais da API TikTok</div>
+          <div class="form-group">
+            <label>Access Token</label>
+            <div class="token-field-wrap">
+              <input type="password" id="cfg-token" placeholder="Cole seu Access Token aqui">
+              <button onclick="toggleTokenVis('cfg-token', this)">👁</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>App ID (opcional)</label>
+            <input type="text" id="cfg-app-id" placeholder="App ID do Developer Portal">
+          </div>
+          <div class="form-group">
+            <label>App Secret (opcional)</label>
+            <div class="token-field-wrap">
+              <input type="password" id="cfg-app-secret" placeholder="App Secret">
+              <button onclick="toggleTokenVis('cfg-app-secret', this)">👁</button>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-full" onclick="saveConfig()">SALVAR CONFIGURAÇÕES</button>
+          <div class="alert" id="cfg-alert"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Segurança & Dados</div>
+          <div class="settings-grid">
+            <div style="background:var(--surface2);border:1px solid var(--border);padding:14px;font-size:12px;line-height:1.7;color:var(--muted)">
+              <strong style="color:var(--white)">Alterar senha</strong><br>
+              A senha é gerenciada pelo <strong style="color:var(--accent)">Supabase</strong>.<br>
+              Acesse <strong>Authentication → Users</strong> no dashboard do Supabase para redefinir senhas, convidar usuários ou revogar acessos.
+            </div>
+            <div>
+              <p style="font-size:11px;color:var(--muted);margin-bottom:8px">Usuário logado:</p>
+              <div style="background:var(--surface2);border:1px solid var(--border);padding:10px 12px;font-size:12px;color:var(--accent);font-family:monospace" id="cfg-user-email">—</div>
+            </div>
+            <hr style="border-color:var(--border);margin:4px 0">
+            <button class="btn btn-danger btn-full" onclick="clearHistory()">LIMPAR HISTÓRICO LOCAL</button>
+            <p style="color:var(--muted);font-size:11px;margin-top:4px">Remove todos os BCs e CAs salvos localmente. Não afeta a API do TikTok.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+  </div><!-- /.app-body -->
+</div><!-- /#app -->
+
+<script>
+// ════════════════════════════════════════════════════════
+//  SUPABASE CONFIG — preencha com os dados do seu projeto
+//  Supabase Dashboard → Settings → API
+// ════════════════════════════════════════════════════════
+const SUPABASE_URL      = 'https://xtncnxxefpgrnlqzskfy.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_teL3sP5yJlFNOT7c757euA_hVGluK6J';
+
+// ════════════════════════════════════════════════════════
+//  INIT SUPABASE CLIENT
+// ════════════════════════════════════════════════════════
+let _supabase = null;
+function getSupabase() {
+  if (!_supabase) {
+    if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return null;
+    _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  }
+  return _supabase;
+}
+
+// ════════════════════════════════════════════════════════
+//  CONSTANTS & STATE
+// ════════════════════════════════════════════════════════
+const STORAGE = {
+  token: 'zyr_token',
+  appId: 'zyr_app_id',
+  appSec:'zyr_app_sec',
+  bcs:   'zyr_bcs',
+  cas:   'zyr_cas',
+  logs:  'zyr_logs',
+};
+
+let bcData = [];
+let caData = [];
+let bulkBCRows = [];
+let bulkCARows = [];
+
+// ════════════════════════════════════════════════════════
+//  HELPERS
+// ════════════════════════════════════════════════════════
+const $ = id => document.getElementById(id);
+const ls = {
+  get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch{ return null; } },
+  set: (k, v) => localStorage.setItem(k, JSON.stringify(v)),
+};
+
+function getToken() { return ls.get(STORAGE.token) || ''; }
+
+function timestamp() {
+  return new Date().toLocaleString('pt-BR', { hour12: false });
+}
+
+function shortId(id) {
+  if (!id) return '—';
+  const s = String(id);
+  return s.length > 10 ? s.slice(0, 6) + '…' + s.slice(-4) : s;
+}
+
+function showAlert(id, type, msg) {
+  const el = $(id);
+  el.className = `alert ${type} show`;
+  el.innerHTML = msg;
+}
+
+function hideAlert(id) {
+  const el = $(id);
+  if (el) { el.className = 'alert'; el.innerHTML = ''; }
+}
+
+function setLoading(btnId, textId, loading, label) {
+  const btn = $(btnId);
+  const txt = $(textId);
+  btn.disabled = loading;
+  txt.innerHTML = loading ? '<span class="spinner"></span>' : label;
+}
+
+// ════════════════════════════════════════════════════════
+//  AUTH — LOGIN / LOGOUT / SESSION
+// ════════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', async () => {
+  const sb = getSupabase();
+  if (!sb) {
+    $('setup-note').classList.add('show');
+    return;
+  }
+
+  // Escuta mudanças de sessão (login, logout, refresh de token)
+  sb.auth.onAuthStateChange((event, session) => {
+    if (session) {
+      showApp(session.user);
+    } else {
+      showLoginScreen();
+    }
+  });
+
+  // Verifica sessão ativa ao carregar
+  const { data: { session } } = await sb.auth.getSession();
+  if (session) showApp(session.user);
+});
+
+function showApp(user) {
+  $('login-screen').style.display = 'none';
+  $('app').style.display = 'flex';
+  const email = user?.email || '—';
+  if ($('cfg-user-email')) $('cfg-user-email').textContent = email;
+  if ($('sidebar-user-email')) $('sidebar-user-email').textContent = email;
+  initApp();
+}
+
+function showLoginScreen() {
+  $('login-screen').style.display = 'flex';
+  $('app').style.display = 'none';
+  $('login-email').value = '';
+  $('login-pwd').value = '';
+  $('login-error').style.display = 'none';
+  $('login-error').textContent = '';
+}
+
+async function doLogin() {
+  const sb = getSupabase();
+  if (!sb) return showLoginError('Supabase não configurado.');
+
+  const email = $('login-email').value.trim();
+  const pwd   = $('login-pwd').value;
+
+  if (!email || !pwd) return showLoginError('Preencha e-mail e senha.');
+
+  const btn = $('btn-login');
+  $('login-btn-text').innerHTML = '<span class="spinner" style="border-top-color:var(--bg)"></span>';
+  btn.disabled = true;
+  $('login-error').style.display = 'none';
+
+  const { error } = await sb.auth.signInWithPassword({ email, password: pwd });
+
+  btn.disabled = false;
+  $('login-btn-text').textContent = 'ENTRAR';
+
+  if (error) showLoginError(error.message);
+  // sucesso → onAuthStateChange cuida do redirect
+}
+
+async function doLogout() {
+  const sb = getSupabase();
+  if (sb) await sb.auth.signOut();
+  showLoginScreen();
+}
+
+async function doForgot() {
+  const sb = getSupabase();
+  if (!sb) return;
+  const email = $('forgot-email').value.trim();
+  if (!email) return;
+  const { error } = await sb.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.href,
+  });
+  if (error) {
+    showLoginError(error.message);
+  } else {
+    $('login-success').classList.add('show');
+    $('login-success').textContent = '✔ Link enviado! Verifique seu e-mail.';
+    showSignin();
+  }
+}
+
+function showLoginError(msg) {
+  const el = $('login-error');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+function showForgot() {
+  $('form-signin').style.display = 'none';
+  $('form-forgot').style.display = 'block';
+  $('login-error').style.display = 'none';
+}
+
+function showSignin() {
+  $('form-forgot').style.display = 'none';
+  $('form-signin').style.display = 'block';
+}
+
+// Enter no campo de senha faz login
+document.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => {
+    const pwdEl = $('login-pwd');
+    if (pwdEl) pwdEl.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+    const emailEl = $('login-email');
+    if (emailEl) emailEl.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+  }, 100);
+});
+
+// ════════════════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════════════════
+function initApp() {
+  loadStoredData();
+  updateTokenBadge();
+  populateBCSelect();
+  renderBCTable();
+  renderCATable();
+  renderDashboard();
+  renderLogs();
+  loadConfigFields();
+}
+
+function loadStoredData() {
+  bcData = ls.get(STORAGE.bcs) || [];
+  caData = ls.get(STORAGE.cas) || [];
+}
+
+function loadConfigFields() {
+  $('cfg-token').value = ls.get(STORAGE.token) || '';
+  $('cfg-app-id').value = ls.get(STORAGE.appId) || '';
+  $('cfg-app-secret').value = ls.get(STORAGE.appSec) || '';
+}
+
+function updateTokenBadge() {
+  const has = !!getToken();
+  $('token-dot').className = 'token-dot' + (has ? ' active' : '');
+  $('token-status-label').textContent = has ? 'Token ativo' : 'Sem token';
+}
+
+// ════════════════════════════════════════════════════════
+//  SIDEBAR NAVIGATION
+// ════════════════════════════════════════════════════════
+function switchTab(name) {
+  document.querySelectorAll('.nav-item').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+
+  const item = document.querySelector(`.nav-item[data-tab="${name}"]`);
+  if (item) item.classList.add('active');
+
+  const panel = $(`panel-${name}`);
+  if (panel) panel.classList.add('active');
+
+  if (name === 'list-bc') renderBCTable();
+  if (name === 'list-ca') { populateCAFilterBC(); renderCATable(); }
+  if (name === 'ca') populateBCSelect();
+  if (name === 'dashboard') renderDashboard();
+  if (name === 'logs') renderLogs();
+}
+
+// ════════════════════════════════════════════════════════
+//  API CALL WRAPPER
+// ════════════════════════════════════════════════════════
+async function apiCall(method, url, body) {
+  const token = getToken();
+  if (!token) throw new Error('Access Token não configurado. Vá em Config.');
+
+  const opts = {
+    method,
+    headers: {
+      'Access-Token': token,
+      'Content-Type': 'application/json',
+    },
+  };
+
+  if (body) opts.body = JSON.stringify(body);
+
+  const res = await fetch(url, opts);
+  const json = await res.json();
+
+  if (json.code !== 0) throw new Error(`[${json.code}] ${json.message}`);
+  return json.data;
+}
+
+// ════════════════════════════════════════════════════════
+//  LOGS
+// ════════════════════════════════════════════════════════
+function addLog(type, msg, detail = '') {
+  const logs = ls.get(STORAGE.logs) || [];
+  logs.unshift({ time: timestamp(), type, msg, detail });
+  if (logs.length > 500) logs.pop();
+  ls.set(STORAGE.logs, logs);
+  renderLogs();
+  renderDashboard();
+}
+
+function renderLogs() {
+  const logs = ls.get(STORAGE.logs) || [];
+  $('log-count').textContent = `${logs.length} registros`;
+
+  const render = (containerId, maxRows) => {
+    const el = $(containerId);
+    if (!el) return;
+    if (!logs.length) {
+      el.innerHTML = '<div class="empty"><p>Nenhuma operação registrada.</p></div>';
+      return;
+    }
+    const items = (maxRows ? logs.slice(0, maxRows) : logs);
+    el.innerHTML = items.map(l => `
+      <div class="log-item">
+        <span class="log-time">${l.time}</span>
+        <span class="log-type ${l.type === 'OK' ? 'log-ok' : 'log-err'}">${l.type}</span>
+        <span class="log-msg">${l.msg}${l.detail ? `<br><span style="color:var(--muted);font-size:11px">${l.detail}</span>` : ''}</span>
+      </div>
+    `).join('');
+  };
+
+  render('full-log-list', 0);
+  render('dash-log-list', 8);
+}
+
+function clearLogs() {
+  if (!confirm('Limpar todos os logs?')) return;
+  ls.set(STORAGE.logs, []);
+  renderLogs();
+  renderDashboard();
+}
+
+function exportLogs() {
+  const logs = ls.get(STORAGE.logs) || [];
+  if (!logs.length) return alert('Nenhum log para exportar.');
+  const rows = [['Hora', 'Tipo', 'Mensagem', 'Detalhe'],
+    ...logs.map(l => [l.time, l.type, l.msg, l.detail || ''])];
+  downloadCSV('zyron_logs.csv', rows);
+}
+
+// ════════════════════════════════════════════════════════
+//  DASHBOARD
+// ════════════════════════════════════════════════════════
+function renderDashboard() {
+  loadStoredData();
+  const logs = ls.get(STORAGE.logs) || [];
+  $('stat-bc').textContent = bcData.length;
+  $('stat-ca').textContent = caData.length;
+  $('stat-ok').textContent = logs.filter(l => l.type === 'OK').length;
+  $('stat-err').textContent = logs.filter(l => l.type === 'ERR').length;
+
+  // token status no dashboard
+  const hasToken = !!getToken();
+  const dot = $('token-dot-dash');
+  const lbl = $('token-status-dash');
+  if (dot) { dot.className = 'token-dot' + (hasToken ? ' active' : ''); }
+  if (lbl) lbl.textContent = hasToken ? 'Ativo' : 'Não configurado';
+
+  renderLogs();
+}
+
+// ════════════════════════════════════════════════════════
+//  CREATE BC
+// ════════════════════════════════════════════════════════
+async function createBC() {
+  const name = $('bc-name').value.trim();
+  if (!name) return showAlert('bc-alert', 'alert-error', 'Nome do BC é obrigatório.');
+  hideAlert('bc-alert');
+
+  setLoading('btn-create-bc', 'bc-btn-text', true, '');
+
+  try {
+    const data = await apiCall('POST',
+      'https://business-api.tiktok.com/open_api/v1.3/bc/create/', {
+        name,
+        timezone: $('bc-timezone').value,
+        industry: $('bc-industry').value,
+        country:  $('bc-country').value,
+      });
+
+    const bc = {
+      id: data.bc_id || data.id || '—',
+      name,
+      timezone: $('bc-timezone').value,
+      industry: $('bc-industry').value,
+      country:  $('bc-country').value,
+      status: 'ACTIVE',
+      created_at: timestamp(),
+      source: 'API',
+    };
+
+    bcData.unshift(bc);
+    ls.set(STORAGE.bcs, bcData);
+    populateBCSelect();
+
+    showAlert('bc-alert', 'alert-success',
+      `✔ BC criado com sucesso! BC ID: <strong>${bc.id}</strong>`);
+    addLog('OK', `BC criado: ${name}`, `ID: ${bc.id}`);
+    $('bc-name').value = '';
+
+  } catch (err) {
+    showAlert('bc-alert', 'alert-error', `✕ ${err.message}`);
+    addLog('ERR', `Erro ao criar BC: ${name}`, err.message);
+  }
+
+  setLoading('btn-create-bc', 'bc-btn-text', false, 'CRIAR BUSINESS CENTER');
+}
+
+// ════════════════════════════════════════════════════════
+//  CREATE CA
+// ════════════════════════════════════════════════════════
+async function createCA() {
+  const bcId = $('ca-bc-id').value.trim() || $('ca-bc-select').value;
+  const name  = $('ca-name').value.trim();
+
+  if (!bcId) return showAlert('ca-alert', 'alert-error', 'BC ID é obrigatório.');
+  if (!name)  return showAlert('ca-alert', 'alert-error', 'Nome da CA é obrigatório.');
+  hideAlert('ca-alert');
+
+  setLoading('btn-create-ca', 'ca-btn-text', true, '');
+
+  try {
+    const data = await apiCall('POST',
+      'https://business-api.tiktok.com/open_api/v1.3/bc/advertiser/create/', {
+        bc_id:    bcId,
+        name,
+        timezone: $('ca-timezone').value,
+        currency: $('ca-currency').value,
+        industry: $('ca-industry').value,
+      });
+
+    const ca = {
+      id: data.advertiser_id || data.id || '—',
+      name,
+      bc_id: bcId,
+      timezone: $('ca-timezone').value,
+      currency: $('ca-currency').value,
+      industry: $('ca-industry').value,
+      status: 'ACTIVE',
+      created_at: timestamp(),
+    };
+
+    caData.unshift(ca);
+    ls.set(STORAGE.cas, caData);
+
+    showAlert('ca-alert', 'alert-success',
+      `✔ CA criada com sucesso! CA ID: <strong>${ca.id}</strong>`);
+    addLog('OK', `CA criada: ${name}`, `ID: ${ca.id} | BC: ${bcId}`);
+    $('ca-name').value = '';
+    $('ca-bc-id').value = '';
+
+  } catch (err) {
+    showAlert('ca-alert', 'alert-error', `✕ ${err.message}`);
+    addLog('ERR', `Erro ao criar CA: ${name}`, err.message);
+  }
+
+  setLoading('btn-create-ca', 'ca-btn-text', false, 'CRIAR CONTA DE ANÚNCIOS');
+}
+
+// ════════════════════════════════════════════════════════
+//  LIST BCs
+// ════════════════════════════════════════════════════════
+async function loadBCs() {
+  try {
+    const data = await apiCall('GET',
+      'https://business-api.tiktok.com/open_api/v1.3/bc/get/?page=1&page_size=50');
+
+    const apiBCs = (data.list || []).map(b => ({
+      id: b.bc_id,
+      name: b.name || '—',
+      country: b.country || '—',
+      status: b.status || '—',
+      created_at: b.create_time || '—',
+      source: 'API',
+    }));
+
+    // Merge: API takes precedence by id
+    const ids = new Set(apiBCs.map(b => b.id));
+    const local = bcData.filter(b => !ids.has(b.id));
+    bcData = [...apiBCs, ...local];
+    ls.set(STORAGE.bcs, bcData);
+    renderBCTable();
+    populateBCSelect();
+    addLog('OK', `BCs carregadas da API (${apiBCs.length})`);
+  } catch (err) {
+    addLog('ERR', 'Erro ao listar BCs da API', err.message);
+    alert('Erro: ' + err.message);
+  }
+}
+
+function renderBCTable(filter = '') {
+  const body = $('bc-table-body');
+  const rows = bcData.filter(b =>
+    !filter || b.name.toLowerCase().includes(filter.toLowerCase()) ||
+    String(b.id).includes(filter));
+
+  if (!rows.length) {
+    body.innerHTML = '<tr><td colspan="6"><div class="empty"><p>Nenhum BC encontrado.</p></div></td></tr>';
+    return;
+  }
+
+  body.innerHTML = rows.map(b => `
+    <tr>
+      <td>${b.name}</td>
+      <td>
+        <span style="font-family:monospace;font-size:12px">${b.id}</span>
+        <button class="btn-ghost" style="padding:2px 8px;margin-left:6px;font-size:10px"
+          onclick="navigator.clipboard.writeText('${b.id}')">cópia</button>
+      </td>
+      <td class="td-muted">${b.country || '—'}</td>
+      <td>${statusBadge(b.status)}</td>
+      <td class="td-muted">${b.created_at}</td>
+      <td><span class="badge ${b.source === 'API' ? 'badge-green' : 'badge-gray'}">${b.source || 'LOCAL'}</span></td>
+    </tr>
+  `).join('');
+}
+
+function filterBCs(q) { renderBCTable(q); }
+
+function exportBCs() {
+  if (!bcData.length) return alert('Nenhum BC para exportar.');
+  const rows = [['Nome','BC ID','País','Status','Criado em','Origem'],
+    ...bcData.map(b => [b.name, b.id, b.country||'', b.status||'', b.created_at||'', b.source||'LOCAL'])];
+  downloadCSV('zyron_bcs.csv', rows);
+}
+
+// ════════════════════════════════════════════════════════
+//  LIST CAs
+// ════════════════════════════════════════════════════════
+async function loadCAsAll() {
+  if (!bcData.length) return alert('Nenhum BC disponível. Carregue os BCs primeiro.');
+  for (const bc of bcData) {
+    await loadCAsForBC(bc.id);
+  }
+  renderCATable();
+}
+
+async function loadCAsForBC(bcId) {
+  try {
+    const data = await apiCall('GET',
+      `https://business-api.tiktok.com/open_api/v1.3/bc/advertiser/get/?bc_id=${bcId}&page=1&page_size=50`);
+
+    const apiCAs = (data.list || []).map(c => ({
+      id: c.advertiser_id,
+      name: c.name || '—',
+      bc_id: bcId,
+      currency: c.currency || '—',
+      status: c.status || '—',
+      created_at: c.create_time || '—',
+    }));
+
+    const ids = new Set(apiCAs.map(c => c.id));
+    caData = [...caData.filter(c => !ids.has(c.id)), ...apiCAs];
+    ls.set(STORAGE.cas, caData);
+    addLog('OK', `CAs do BC ${bcId} carregadas (${apiCAs.length})`);
+  } catch (err) {
+    addLog('ERR', `Erro ao listar CAs do BC ${bcId}`, err.message);
+  }
+}
+
+function renderCATable(filter = '', bcFilter = '') {
+  const body = $('ca-table-body');
+  const bf   = bcFilter || $('ca-filter-bc')?.value || '';
+
+  const rows = caData.filter(c => {
+    const matchQ  = !filter || c.name.toLowerCase().includes(filter.toLowerCase()) || String(c.id).includes(filter);
+    const matchBC = !bf || c.bc_id === bf;
+    return matchQ && matchBC;
+  });
+
+  if (!rows.length) {
+    body.innerHTML = '<tr><td colspan="6"><div class="empty"><p>Nenhuma CA encontrada.</p></div></td></tr>';
+    return;
+  }
+
+  body.innerHTML = rows.map(c => `
+    <tr>
+      <td>${c.name}</td>
+      <td><span style="font-family:monospace;font-size:12px">${c.id}</span></td>
+      <td class="td-muted">${shortId(c.bc_id)}</td>
+      <td class="td-muted">${c.currency || '—'}</td>
+      <td>${statusBadge(c.status)}</td>
+      <td class="td-muted">${c.created_at}</td>
+    </tr>
+  `).join('');
+}
+
+function filterCAs(q) {
+  renderCATable(q);
+}
+
+function exportCAs() {
+  if (!caData.length) return alert('Nenhuma CA para exportar.');
+  const rows = [['Nome','CA ID','BC ID','Moeda','Status','Criado em'],
+    ...caData.map(c => [c.name, c.id, c.bc_id||'', c.currency||'', c.status||'', c.created_at||''])];
+  downloadCSV('zyron_cas.csv', rows);
+}
+
+function populateCAFilterBC() {
+  const sel = $('ca-filter-bc');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">Todos os BCs</option>' +
+    bcData.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+  sel.value = cur;
+}
+
+// ════════════════════════════════════════════════════════
+//  BC SELECT (for CA form)
+// ════════════════════════════════════════════════════════
+function populateBCSelect() {
+  const sel = $('ca-bc-select');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">— Selecionar BC do histórico —</option>' +
+    bcData.map(b => `<option value="${b.id}">${b.name} (${shortId(b.id)})</option>`).join('');
+  if (cur) sel.value = cur;
+}
+
+// ════════════════════════════════════════════════════════
+//  BULK BC
+// ════════════════════════════════════════════════════════
+function parseBulkBC(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    $('bulk-bc-text').value = ev.target.result;
+    parseBulkBCText();
+  };
+  reader.readAsText(file);
+}
+
+function parseBulkBCText() {
+  const text = $('bulk-bc-text').value.trim();
+  bulkBCRows = text.split('\n')
+    .map(l => l.split(',').map(s => s.trim()))
+    .filter(r => r.length >= 1 && r[0]);
+  renderBulkBCPreview();
+}
+
+function renderBulkBCPreview() {
+  const el = $('bulk-bc-preview');
+  if (!bulkBCRows.length) { el.innerHTML = ''; return; }
+  el.innerHTML = `
+    <p style="font-size:11px;color:var(--muted);margin-bottom:8px">${bulkBCRows.length} linha(s) detectada(s):</p>
+    <table><thead><tr><th>Nome</th><th>Timezone</th><th>Indústria</th><th>País</th></tr></thead>
+    <tbody>${bulkBCRows.map(r => `
+      <tr>
+        <td>${r[0]||'—'}</td>
+        <td class="td-muted">${r[1]||'America/Sao_Paulo'}</td>
+        <td class="td-muted">${r[2]||'ECOMMERCE'}</td>
+        <td class="td-muted">${r[3]||'BR'}</td>
+      </tr>`).join('')}
+    </tbody></table>`;
+}
+
+async function runBulkBC() {
+  if (!bulkBCRows.length) return showAlert('bulk-bc-alert', 'alert-error', 'Nenhuma linha para processar.');
+  if (!getToken()) return showAlert('bulk-bc-alert', 'alert-error', 'Token não configurado.');
+
+  setLoading('btn-bulk-bc', 'bulk-bc-btn-text', true, '');
+  hideAlert('bulk-bc-alert');
+
+  let ok = 0; let err = 0;
+
+  for (const r of bulkBCRows) {
+    const name     = r[0] || 'BC sem nome';
+    const timezone = r[1] || 'America/Sao_Paulo';
+    const industry = r[2] || 'ECOMMERCE';
+    const country  = r[3] || 'BR';
+
+    try {
+      const data = await apiCall('POST',
+        'https://business-api.tiktok.com/open_api/v1.3/bc/create/',
+        { name, timezone, industry, country });
+
+      bcData.unshift({
+        id: data.bc_id || data.id || '—',
+        name, timezone, industry, country,
+        status: 'ACTIVE', created_at: timestamp(), source: 'API'
+      });
+      addLog('OK', `[Bulk BC] ${name}`, `ID: ${data.bc_id || data.id}`);
+      ok++;
+    } catch (e) {
+      addLog('ERR', `[Bulk BC] ${name}`, e.message);
+      err++;
+    }
+
+    await sleep(400); // rate limit
+  }
+
+  ls.set(STORAGE.bcs, bcData);
+  populateBCSelect();
+  setLoading('btn-bulk-bc', 'bulk-bc-btn-text', false, 'CRIAR TODOS OS BCs');
+  showAlert('bulk-bc-alert', ok > 0 ? 'alert-success' : 'alert-error',
+    `Concluído: ${ok} criados, ${err} erros.`);
+}
+
+// ════════════════════════════════════════════════════════
+//  BULK CA
+// ════════════════════════════════════════════════════════
+function parseBulkCA(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    $('bulk-ca-text').value = ev.target.result;
+    parseBulkCAText();
+  };
+  reader.readAsText(file);
+}
+
+function parseBulkCAText() {
+  const text = $('bulk-ca-text').value.trim();
+  bulkCARows = text.split('\n')
+    .map(l => l.split(',').map(s => s.trim()))
+    .filter(r => r.length >= 2 && r[0] && r[1]);
+  renderBulkCAPreview();
+}
+
+function renderBulkCAPreview() {
+  const el = $('bulk-ca-preview');
+  if (!bulkCARows.length) { el.innerHTML = ''; return; }
+  el.innerHTML = `
+    <p style="font-size:11px;color:var(--muted);margin-bottom:8px">${bulkCARows.length} linha(s) detectada(s):</p>
+    <table><thead><tr><th>BC ID</th><th>Nome</th><th>Timezone</th><th>Moeda</th><th>Indústria</th></tr></thead>
+    <tbody>${bulkCARows.map(r => `
+      <tr>
+        <td class="td-muted">${shortId(r[0])}</td>
+        <td>${r[1]||'—'}</td>
+        <td class="td-muted">${r[2]||'America/Sao_Paulo'}</td>
+        <td class="td-muted">${r[3]||'BRL'}</td>
+        <td class="td-muted">${r[4]||'ECOMMERCE'}</td>
+      </tr>`).join('')}
+    </tbody></table>`;
+}
+
+async function runBulkCA() {
+  if (!bulkCARows.length) return showAlert('bulk-ca-alert', 'alert-error', 'Nenhuma linha para processar.');
+  if (!getToken()) return showAlert('bulk-ca-alert', 'alert-error', 'Token não configurado.');
+
+  setLoading('btn-bulk-ca', 'bulk-ca-btn-text', true, '');
+  hideAlert('bulk-ca-alert');
+
+  let ok = 0; let err = 0;
+
+  for (const r of bulkCARows) {
+    const bc_id    = r[0];
+    const name     = r[1] || 'CA sem nome';
+    const timezone = r[2] || 'America/Sao_Paulo';
+    const currency = r[3] || 'BRL';
+    const industry = r[4] || 'ECOMMERCE';
+
+    try {
+      const data = await apiCall('POST',
+        'https://business-api.tiktok.com/open_api/v1.3/bc/advertiser/create/',
+        { bc_id, name, timezone, currency, industry });
+
+      caData.unshift({
+        id: data.advertiser_id || data.id || '—',
+        name, bc_id, timezone, currency, industry,
+        status: 'ACTIVE', created_at: timestamp()
+      });
+      addLog('OK', `[Bulk CA] ${name}`, `ID: ${data.advertiser_id || data.id} | BC: ${bc_id}`);
+      ok++;
+    } catch (e) {
+      addLog('ERR', `[Bulk CA] ${name}`, e.message);
+      err++;
+    }
+
+    await sleep(400);
+  }
+
+  ls.set(STORAGE.cas, caData);
+  setLoading('btn-bulk-ca', 'bulk-ca-btn-text', false, 'CRIAR TODAS AS CAs');
+  showAlert('bulk-ca-alert', ok > 0 ? 'alert-success' : 'alert-error',
+    `Concluído: ${ok} criadas, ${err} erros.`);
+}
+
+// ════════════════════════════════════════════════════════
+//  CONFIG
+// ════════════════════════════════════════════════════════
+function saveConfig() {
+  ls.set(STORAGE.token, $('cfg-token').value.trim());
+  ls.set(STORAGE.appId, $('cfg-app-id').value.trim());
+  ls.set(STORAGE.appSec, $('cfg-app-secret').value.trim());
+  updateTokenBadge();
+  showAlert('cfg-alert', 'alert-success', '✔ Configurações salvas.');
+  addLog('OK', 'Credenciais da API atualizadas');
+}
+
+function clearHistory() {
+  if (!confirm('Apagar todo o histórico local de BCs e CAs?\n\nEssa ação não pode ser desfeita e não afeta a API do TikTok.')) return;
+  ls.set(STORAGE.bcs, []);
+  ls.set(STORAGE.cas, []);
+  bcData = [];
+  caData = [];
+  renderBCTable();
+  renderCATable();
+  populateBCSelect();
+  renderDashboard();
+  addLog('OK', 'Histórico local limpo');
+  alert('Histórico limpo.');
+}
+
+function toggleTokenVis(inputId, btn) {
+  const input = $(inputId);
+  const isPass = input.type === 'password';
+  input.type = isPass ? 'text' : 'password';
+  btn.textContent = isPass ? '🙈' : '👁';
+}
+
+// ════════════════════════════════════════════════════════
+//  UTILS
+// ════════════════════════════════════════════════════════
+function statusBadge(status) {
+  if (!status || status === '—') return '<span class="badge badge-gray">—</span>';
+  const s = String(status).toUpperCase();
+  if (s === 'ACTIVE' || s === 'ENABLE' || s === 'ENABLED')
+    return `<span class="badge badge-green">${s}</span>`;
+  return `<span class="badge badge-red">${s}</span>`;
+}
+
+function downloadCSV(filename, rows) {
+  const csv = rows.map(r =>
+    r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')
+  ).join('\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+</script>
+</body>
+</html>
